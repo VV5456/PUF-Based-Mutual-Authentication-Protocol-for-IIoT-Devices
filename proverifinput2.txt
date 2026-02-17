@@ -1,0 +1,95 @@
+free c: channel.
+
+fun h(bitstring): bitstring.
+fun xor(bitstring, bitstring): bitstring.
+
+free regA: channel [private].
+free regB: channel [private].
+
+free IDa: bitstring [private].
+free IDb: bitstring [private].
+free IDf: bitstring [private].
+free IDs: bitstring [private].
+
+event deviceA_registered.
+event deviceB_registered.
+event mutual_auth_A.
+event mutual_auth_B.
+
+
+query attacker(IDa).
+query attacker(IDb).
+query attacker(IDs).
+
+query event(mutual_auth_A) ==> event(deviceB_registered).
+query event(mutual_auth_B) ==> event(deviceA_registered).
+
+*device a*
+
+let DeviceA =
+    new Ca: bitstring;
+    new Ra: bitstring;
+    new T1: bitstring;
+
+    let PIDa = h(xor(IDa, IDf)) in
+    out(c, (PIDa, Ca, T1));
+
+    in(c, (PIDa2:bitstring, Ca2:bitstring, T2:bitstring));
+
+    if PIDa2 = PIDa then
+        new Rb: bitstring;
+        new T3: bitstring;
+        let PIDs = h(xor(xor(IDa, IDf), IDs)) in
+        let IB = h(xor(Rb, PIDa)) in
+        out(c, (PIDs, PIDa, IB, T3));
+
+        event deviceA_registered;
+
+       
+        out(regA, (PIDa, IB)).
+
+*device b*
+
+let DeviceB =
+    new Cb: bitstring;
+    new Rb: bitstring;
+    new T4: bitstring;
+
+    let PIDb = h(xor(IDb, IDf)) in
+    out(c, (PIDb, Cb, T4));
+
+    in(c, (PIDb2:bitstring, Cb2:bitstring, T5:bitstring));
+
+    if PIDb2 = PIDb then
+        new Ra: bitstring;
+        new T6: bitstring;
+        let PIDs = h(xor(xor(IDb, IDf), IDs)) in
+        let IA = h(xor(Ra, PIDb)) in
+        out(c, (PIDs, PIDb, IA, T6));
+
+        event deviceB_registered;
+
+*mutual authentication*
+
+let MutualAuth =
+    
+    in(regA, (PIDa:bitstring, IB:bitstring));
+    in(regB, (PIDb:bitstring, IA:bitstring));
+
+    
+    out(c, (PIDb, IB));
+    in(c, (PIDa2:bitstring, IA2:bitstring));
+
+    if PIDa2 = PIDa then
+        event mutual_auth_A;
+
+    out(c, (PIDa, IA));
+    in(c, (PIDb2:bitstring, IB2:bitstring));
+
+    if PIDb2 = PIDb then
+        event mutual_auth_B.
+
+process
+    (!DeviceA) |
+    (!DeviceB) |
+    (!MutualAuth)

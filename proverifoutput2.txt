@@ -1,0 +1,43 @@
+-- Process 1-- Query not attacker(IDa[]) in process 1
+Translating the process into Horn clauses...
+Completing...
+Starting query not attacker(IDa[])
+RESULT not attacker(IDa[]) is true.
+-- Query not attacker(IDb[]) in process 1
+Translating the process into Horn clauses...
+Completing...
+Starting query not attacker(IDb[])
+RESULT not attacker(IDb[]) is true.
+-- Query not attacker(IDs[]) in process 1
+Translating the process into Horn clauses...
+Completing...
+Starting query not attacker(IDs[])
+RESULT not attacker(IDs[]) is true.
+-- Query event(mutual_auth_A) ==> event(deviceB_registered) in process 1
+Translating the process into Horn clauses...
+Completing...
+Starting query event(mutual_auth_A) ==> event(deviceB_registered)
+goal reachable: b-event(deviceB_registered) -> event(mutual_auth_A)
+RESULT event(mutual_auth_A) ==> event(deviceB_registered) is true.
+-- Query event(mutual_auth_B) ==> event(deviceA_registered) in process 1
+Translating the process into Horn clauses...
+Completing...
+Starting query event(mutual_auth_B) ==> event(deviceA_registered)
+goal reachable: b-event(deviceA_registered) -> event(mutual_auth_B)
+RESULT event(mutual_auth_B) ==> event(deviceA_registered) is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query not attacker(IDa[]) is true.
+
+Query not attacker(IDb[]) is true.
+
+Query not attacker(IDs[]) is true.
+
+Query event(mutual_auth_A) ==> event(deviceB_registered) is true.
+
+Query event(mutual_auth_B) ==> event(deviceA_registered) is true.
+
+--------------------------------------------------------------
+
